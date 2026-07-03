@@ -16,6 +16,11 @@ export async function createUser(user) {
         .then((result) => result.insertedId.toString())
 }
 
+// 로그인 유지 - 아이디 찾기
+export async function findById(id) {
+    return getUsers().find({ _id: new ObjectId(id) }).next().then(mapOptionalUser)
+}
+
 // 유저 아이디 반환 함수
 function mapOptionalUser(user) {
     return user ? { ...user, id: user._id.toString() } : user
