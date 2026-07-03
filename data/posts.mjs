@@ -1,7 +1,6 @@
-import MingoDB from "mongodb"
+import MingoDB, { ObjectId, ReturnDocument } from "mongodb"
 import * as UserRepository from "./auth.mjs"
 import { getPosts } from "../db/databse.mjs"
-
 
 // 포스트 작성 - 저장
 export async function create(text, id) {
@@ -19,10 +18,32 @@ export async function create(text, id) {
 // 모든 포스트 리턴
 export async function getAll() {
     return getPosts().find().sort({ createdAt: -1 }).toArray()
-
 }
 
 // 사용자 아이디에 대한 포스트 리턴
 export async function getAllByUserid(userid) {
     return getPosts().find({ userid }).sort({ createdAt: -1 }).toArray()
+}
+
+// 글 번호에 대한 포스트 리턴
+export async function getByPostId(id) {
+    return getPosts().find({ _id: new ObjectId(id) }).next().then(mapOptionalPost)
+}
+
+// 포스트 수정
+export async function update(id, text) {
+    return getPosts().findOneAndUpdate(
+        { _id: new ObjectId(id) },
+        { $set: { text } },
+        { returnDocument: "after" }
+    ).then((result) => result)
+}
+
+// 포스트 삭제
+export async function remove(id) {
+    return getPosts().deleteOne({ _id: new ObjectId(id) })
+}
+
+function mapOptionalPost(post) {
+    return post ? { ...post, id: post._id.toString() } : post
 }
